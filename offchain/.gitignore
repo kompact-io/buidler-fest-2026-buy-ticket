@@ -1,2 +1,4 @@
+.env.mainnet
+.env.preview
 .env
 target/

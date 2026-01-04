@@ -12,7 +12,6 @@ impl Cmd {
         let config = Config::get();
         let rt = Runtime::new().expect("Failed to create Tokio runtime");
         let app_state = rt.block_on(AppState::new(config, &connector)).unwrap();
-        // FIXME :: Implement pretty display and use that instead
         println!("{:#}", app_state);
     }
 }

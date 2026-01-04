@@ -51,10 +51,15 @@ pub fn address_from_plutus_data<'a>(
     let [payment, delegation] =
         <[PlutusData<'a>; 2]>::try_from(data).map_err(|_e| anyhow::anyhow!("wrong length"))?;
     let payment = credential_from_plutus_data(&payment)?;
-    let delegation = option_from_plutus_data(&delegation)?
-        .map(|d| credential_from_plutus_data(&d))
-        .transpose()?;
-    Ok((payment, delegation))
+    match option_from_plutus_data(&delegation)? {
+        None => Ok((payment, None)),
+        Some(delegation) => {
+            let delegation =
+                option_from_plutus_data(&delegation)?.expect("Hacked extract of `Referenced`");
+            let delegation = credential_from_plutus_data(&delegation)?;
+            Ok((payment, Some(delegation)))
+        }
+    }
 }
 
 pub fn asset_from_plutus_data<'a>(data: &'a PlutusData<'a>) -> anyhow::Result<(Hash<28>, Vec<u8>)> {

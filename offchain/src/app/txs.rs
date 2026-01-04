@@ -160,6 +160,15 @@ impl fmt::Display for AppState {
         writeln!(f, "{}", self.issuer)?;
         writeln!(f, "Wallet:")?;
         writeln!(f, "  - UTXO Count: {}", self.wallet.len())?;
+        writeln!(
+            f,
+            "  - UTXO Count: {}",
+            self.wallet.iter().fold(Value::new(0), |acc, curr| {
+                let mut tmp = acc.clone();
+                tmp.add(curr.1.value());
+                tmp
+            })
+        )?;
 
         // Optional: show first few entries or total balance calculation
         if let Some((input, _)) = self.wallet.iter().next() {
