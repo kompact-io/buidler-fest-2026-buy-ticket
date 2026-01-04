@@ -2,10 +2,7 @@ use std::collections::BTreeMap;
 
 use cardano_tx_builder::{Credential, Datum, Hash, Input, Output, PlutusData, constr};
 
-use crate::{
-    plutus_data::{address_from_plutus_data, asset_from_plutus_data, u64_from_plutus_data},
-    script_params::extract_params,
-};
+use crate::plutus_data::{address_from_plutus_data, asset_from_plutus_data, u64_from_plutus_data};
 
 #[derive(Debug, Clone)]
 pub struct IssuerParams {
@@ -41,6 +38,23 @@ impl IssuerParams {
             treasury,
             max_tickets,
         })
+    }
+}
+
+use std::fmt;
+
+impl fmt::Display for IssuerParams {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "Beacon: {}.{}\nPrice: {} -> {} (at slot {})\nMax Tickets: {}",
+            hex::encode(self.beacon.0),
+            String::from_utf8_lossy(&self.beacon.1),
+            self.blind_price,
+            self.normal_price,
+            self.switch_slot,
+            self.max_tickets
+        )
     }
 }
 
@@ -117,5 +131,19 @@ impl IssuerState {
         .into_iter()
         .collect::<BTreeMap<_, _>>();
         mint
+    }
+}
+
+impl fmt::Display for IssuerState {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        writeln!(f, "Issuer Status:")?;
+        writeln!(f, "  - Hash: {}", self.hash)?;
+        writeln!(
+            f,
+            "  - Tickets Issued: {}/{}",
+            self.cnt, self.params.max_tickets
+        )?;
+        writeln!(f, "  - Parameters: {}", self.params)?;
+        Ok(())
     }
 }

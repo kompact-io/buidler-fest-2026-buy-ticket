@@ -1,3 +1,4 @@
+use core::fmt;
 use std::{
     collections::BTreeMap,
     iter,
@@ -150,5 +151,21 @@ impl AppState {
         let wallet_cred =
             Credential::from_key(Hash::<28>::new(&VerificationKey::from(&self.config.wallet)));
         Address::<kind::Shelley>::new(self.config.network_id, wallet_cred)
+    }
+}
+
+impl fmt::Display for AppState {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        writeln!(f, "=== App State (Network: {:?}) ===", self.network_id)?;
+        writeln!(f, "{}", self.issuer)?;
+        writeln!(f, "Wallet:")?;
+        writeln!(f, "  - UTXO Count: {}", self.wallet.len())?;
+
+        // Optional: show first few entries or total balance calculation
+        if let Some((input, _)) = self.wallet.iter().next() {
+            writeln!(f, "  - Representative Input: {}", input)?;
+        }
+
+        Ok(())
     }
 }

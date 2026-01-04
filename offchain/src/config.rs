@@ -21,22 +21,12 @@ pub const WALLET: &str = "WALLET";
 pub const SCRIPT_HOST: &str = "SCRIPT_HOST";
 pub const ISSUER_HASH: &str = "ISSUER_HASH";
 
-// These can be pulled from the script
-// pub const BEACON_HASH: &str = "BEACON_HASH";
-// pub const TREASURY: &str = "TREASURY";
-// pub const TICKET_PRICE: &str = "TICKET_PRICE";
-
 #[derive(Debug, Clone)]
 pub struct Config {
     pub network_id: NetworkId,
     pub wallet: SigningKey,
     pub script_host: Address<Shelley>,
     pub issuer_hash: Hash<28>,
-    // pub beacon_hash: Hash<28>,
-    // Pull from params
-    // pub treasury: Address<Shelley>,
-    // Pull from params
-    // pub ticket_price: u64,
 }
 
 impl Config {
@@ -78,10 +68,4 @@ fn get_hash(var: &str) -> Hash<28> {
         <[u8; 28]>::try_from(hex::decode(expect_var(var)).expect("Invalid hex"))
             .expect("Hex wrong length"),
     )
-}
-
-fn get_int(var: &str) -> u64 {
-    expect_var(var)
-        .parse::<u64>()
-        .expect("Cannot parse `var` as int")
 }
